@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { HomeView } from './features/home';
-import { WorkspaceNav, WorkspaceHeader, InspectorPanel } from './features/workspace';
+import { WorkspaceNav, WorkspaceHeader, InspectorPanel, HelpModal } from './features/workspace';
 import { SqlEditorView } from './features/editor';
 import { TableDataView, TableStructureView, CreateTableModal } from './features/tables';
 import { ErDiagramView } from './features/diagram';
@@ -45,6 +45,7 @@ export const App: React.FC = () => {
     schema: string;
   }>({ open: false, database: 'postgres', schema: 'public' });
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogState | null>(null);
   const [contextMenu, setContextMenu] = useState<{
     x: number;
@@ -119,6 +120,7 @@ export const App: React.FC = () => {
             setShowHome(false);
           }}
           onOpenConnectModal={() => setConnModalState({ open: true })}
+          onOpenHelp={() => setHelpOpen(true)}
         />
       ) : (
         <div className="flex h-screen w-screen overflow-hidden bg-[#08090a] text-[#f1f2f4] p-2 pl-0 gap-2">
@@ -132,6 +134,7 @@ export const App: React.FC = () => {
               activeMode={activeTab?.type ?? 'sql'}
               selectedTableKey={studio.inspectorTableKey}
               onGoHome={() => setShowHome(true)}
+              onOpenHelp={() => setHelpOpen(true)}
               onSelectConnection={studio.selectConnection}
               onOpenConnectionManager={(editId) => setConnModalState({ open: true, editId })}
               onOpenCommandPalette={() => setCommandPaletteOpen(true)}
@@ -381,6 +384,12 @@ export const App: React.FC = () => {
         onOpenErDiagram={() => studio.openErDiagramTab()}
         onOpenHistory={studio.openHistoryTab}
         onOpenConnections={() => setConnModalState({ open: true })}
+      />
+
+      <HelpModal
+        open={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        onOpenConnect={() => setConnModalState({ open: true })}
       />
 
       <ConfirmDialog dialog={confirmDialog} onClose={() => setConfirmDialog(null)} />

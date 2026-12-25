@@ -17,6 +17,7 @@ interface HomeViewProps {
   onEnterWorkspace: (view?: 'query' | 'tables' | 'schema' | 'history') => void;
   onSelectConnectionAndEnter: (connectionId: string) => void;
   onOpenConnectModal: () => void;
+  onOpenHelp: () => void;
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({
@@ -25,6 +26,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onEnterWorkspace,
   onSelectConnectionAndEnter,
   onOpenConnectModal,
+  onOpenHelp,
 }) => {
   const isMacElectron = typeof window !== 'undefined' && window.pgStudio?.platform === 'darwin';
 
@@ -69,6 +71,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
             className="hover:text-[#f1f2f4] transition-colors cursor-pointer"
           >
             History
+          </button>
+          <button
+            onClick={onOpenHelp}
+            className="hover:text-[#f1f2f4] transition-colors cursor-pointer"
+          >
+            Help
           </button>
         </nav>
 

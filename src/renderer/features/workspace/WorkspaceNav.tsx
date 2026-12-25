@@ -11,6 +11,7 @@ import {
   Plus,
   MoreHorizontal,
   Home,
+  HelpCircle,
   Database,
   Eye,
   FunctionSquare,
@@ -33,6 +34,7 @@ interface WorkspaceNavProps {
   activeMode: 'sql' | 'table' | 'structure' | 'er-diagram' | 'history';
   selectedTableKey: string | null;
   onGoHome: () => void;
+  onOpenHelp: () => void;
   onSelectConnection: (connectionId: string) => void;
   onOpenConnectionManager: (editId?: string) => void;
   onOpenCommandPalette: () => void;
@@ -56,6 +58,7 @@ export const WorkspaceNav: React.FC<WorkspaceNavProps> = ({
   activeMode,
   selectedTableKey,
   onGoHome,
+  onOpenHelp,
   onSelectConnection,
   onOpenConnectionManager,
   onOpenCommandPalette,
@@ -359,6 +362,13 @@ export const WorkspaceNav: React.FC<WorkspaceNavProps> = ({
 
       {/* Quiet bottom links */}
       <div className="mt-2 pt-2 border-t border-white/[0.05] space-y-0.5">
+        <button
+          onClick={onOpenHelp}
+          className="flex w-full items-center gap-2.5 rounded-[7px] px-2.5 py-1.5 text-[12.5px] text-[#7c818c] hover:bg-white/[0.04] hover:text-[#f1f2f4] transition-colors cursor-pointer"
+        >
+          <HelpCircle className="h-3.5 w-3.5" />
+          <span>Help</span>
+        </button>
         <button
           onClick={onGoHome}
           className="flex w-full items-center gap-2.5 rounded-[7px] px-2.5 py-1.5 text-[12.5px] text-[#7c818c] hover:bg-white/[0.04] hover:text-[#f1f2f4] transition-colors cursor-pointer"
