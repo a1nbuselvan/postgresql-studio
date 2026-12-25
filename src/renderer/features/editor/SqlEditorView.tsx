@@ -76,6 +76,7 @@ interface SqlEditorViewProps {
   explaining: boolean;
   onChangeSql: (next: string) => void;
   onExecute: (sqlToRun: string) => void;
+  onCancel?: () => void;
   onExplain: (sqlToRun: string, analyze: boolean) => void;
   onChangeBottomPaneTab: (tab: 'results' | 'explain') => void;
   onShowContextMenu: (x: number, y: number, items: ContextMenuItem[]) => void;
@@ -94,6 +95,7 @@ export const SqlEditorView: React.FC<SqlEditorViewProps> = ({
   explaining,
   onChangeSql,
   onExecute,
+  onCancel,
   onExplain,
   onChangeBottomPaneTab,
   onShowContextMenu,
@@ -255,9 +257,19 @@ export const SqlEditorView: React.FC<SqlEditorViewProps> = ({
             ) : (
               <Play className="h-3 w-3 fill-current" />
             )}
-            <span>Run</span>
-            <kbd className="ml-0.5 text-[10px] font-mono opacity-60">⌘↵</kbd>
+            <span>{running ? 'Running' : 'Run'}</span>
+            {!running && <kbd className="ml-0.5 text-[10px] font-mono opacity-60">⌘↵</kbd>}
           </button>
+
+          {running && onCancel && (
+            <button
+              onClick={onCancel}
+              title="Cancel running query (pg_cancel_backend)"
+              className="flex h-[28px] items-center gap-1 rounded-[7px] border border-[#ef4444]/35 bg-[#ef4444]/12 px-2.5 text-[12px] font-medium text-[#fca5a5] hover:bg-[#ef4444]/22 transition-colors cursor-pointer"
+            >
+              <span>Cancel</span>
+            </button>
+          )}
 
           <button
             onClick={() => {

@@ -9,6 +9,7 @@ files:
   - package.json
 asar: true
 mac:
+  icon: build/icon.png
   category: public.app-category.developer-tools
   identity: null
   target:
@@ -17,9 +18,11 @@ mac:
 dmg:
   title: PostgreSQL Studio
 win:
+  icon: build/icon.png
   target:
     - nsis
 linux:
+  icon: build/icon.png
   category: Development
   target:
     - AppImage

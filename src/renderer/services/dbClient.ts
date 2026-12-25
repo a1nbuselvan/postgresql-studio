@@ -36,11 +36,12 @@ export async function executeQueryClient(
   databaseName: string,
   schemaName: string,
   sql: string,
+  queryId?: string,
 ): Promise<QueryExecutionResult> {
   if (isElectronRuntime() && window.pgStudio) {
     if (!connectionId) {
       return {
-        queryId: `q-${Date.now()}`,
+        queryId: queryId ?? `q-${Date.now()}`,
         sql,
         columns: [],
         rows: [],
@@ -52,6 +53,7 @@ export async function executeQueryClient(
       };
     }
     return window.pgStudio.query.execute({
+      queryId,
       connectionId,
       database: databaseName,
       schema: schemaName,
@@ -60,7 +62,7 @@ export async function executeQueryClient(
   }
 
   return {
-    queryId: `q-${Date.now()}`,
+    queryId: queryId ?? `q-${Date.now()}`,
     sql,
     columns: [],
     rows: [],
@@ -70,6 +72,13 @@ export async function executeQueryClient(
     executedAt: new Date().toISOString(),
     error: { message: DESKTOP_ONLY_MESSAGE },
   };
+}
+
+export async function cancelQueryClient(queryId: string): Promise<boolean> {
+  if (isElectronRuntime() && window.pgStudio && queryId) {
+    return window.pgStudio.query.cancel(queryId);
+  }
+  return false;
 }
 
 export async function explainQueryClient(

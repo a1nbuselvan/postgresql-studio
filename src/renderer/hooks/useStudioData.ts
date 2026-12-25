@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  cancelQueryClient,
   executeQueryClient,
   explainQueryClient,
   extractPkValues,
@@ -39,6 +40,7 @@ export function useStudioData(notify: NotifyFn) {
 
   const [activeTabId, setActiveTabId] = useState('tab-sql-1');
   const [runningTabId, setRunningTabId] = useState<string | null>(null);
+  const [runningQueryIds, setRunningQueryIds] = useState<Record<string, string>>({});
   const [explainingTabId, setExplainingTabId] = useState<string | null>(null);
   const [inspectorTableKey, setInspectorTableKey] = useState<string | null>(null);
 
@@ -131,14 +133,24 @@ export function useStudioData(notify: NotifyFn) {
         (targetTab?.connectionId ? targetTab.database : activeDatabase);
       const schema = override?.schema ?? targetTab?.schema ?? activeSchema;
 
+      const queryId = `q-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       setRunningTabId(tabId);
+      setRunningQueryIds((prev) => ({ ...prev, [tabId]: queryId }));
+
       const result = await executeQueryClient(
         connectionId,
         activeDatabases,
         database,
         schema,
         sqlToRun,
+        queryId,
       );
+
+      setRunningQueryIds((prev) => {
+        const next = { ...prev };
+        delete next[tabId];
+        return next;
+      });
 
       setTabs((prev) =>
         prev.map((t) =>
@@ -198,6 +210,20 @@ export function useStudioData(notify: NotifyFn) {
       connections,
       notify,
     ],
+  );
+
+  const cancelRunningQuery = useCallback(
+    async (tabId: string) => {
+      const queryId = runningQueryIds[tabId];
+      if (!queryId) return;
+      const cancelled = await cancelQueryClient(queryId);
+      if (cancelled) {
+        notify('info', 'Query cancelled', 'PostgreSQL stopped the running query.');
+      } else {
+        notify('warning', 'Could not cancel query', 'Query may have already completed.');
+      }
+    },
+    [runningQueryIds, notify],
   );
 
   const explainSql = useCallback(
@@ -758,6 +784,7 @@ export function useStudioData(notify: NotifyFn) {
     inspectorTableKey,
     setInspectorTableKey,
     executeSql,
+    cancelRunningQuery,
     explainSql,
     openNewQueryTab,
     openAndRunQueryTab,

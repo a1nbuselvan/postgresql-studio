@@ -92,3 +92,7 @@ test('parseExplainJson detects disk spills and healthy plans', () => {
   assert.equal(healthy.insights.length, 1);
   assert.match(healthy.insights[0].title, /healthy/i);
 });
+
+test('parseExplainJson throws on malformed JSON payloads', () => {
+  assert.throws(() => parseExplainJson({}, 'SELECT 1', false), /Unexpected EXPLAIN JSON/);
+});

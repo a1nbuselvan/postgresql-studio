@@ -12,6 +12,31 @@ import { getStoredConnectionConfig } from './credentialStore';
 
 const getHistoryPath = () => path.join(app.getPath('userData'), 'query-history.json');
 
+interface ActiveQueryEntry {
+  connectionId: string;
+  database: string;
+  pid: number;
+}
+
+/** Tracks in-flight queries so pg_cancel_backend(pid) can cancel them cleanly. */
+const activeQueries = new Map<string, ActiveQueryEntry>();
+
+export async function cancelQuery(queryId: string): Promise<boolean> {
+  const active = activeQueries.get(queryId);
+  if (!active) return false;
+
+  try {
+    const pool = getPool(active.connectionId, active.database);
+    const res = await pool.query<{ cancelled: boolean }>(
+      'SELECT pg_cancel_backend($1) AS cancelled',
+      [active.pid],
+    );
+    return Boolean(res.rows[0]?.cancelled);
+  } catch {
+    return false;
+  }
+}
+
 export function listHistory(): QueryHistoryEntry[] {
   try {
     const file = getHistoryPath();
@@ -40,12 +65,13 @@ function appendHistory(entry: QueryHistoryEntry): void {
 }
 
 export async function executeQuery(payload: {
+  queryId?: string;
   connectionId: string;
   database: string;
   schema: string;
   sql: string;
 }): Promise<QueryExecutionResult> {
-  const queryId = `q-${Date.now()}`;
+  const queryId = payload.queryId || `q-${Date.now()}`;
   const executedAt = new Date().toISOString();
   const started = performance.now();
   const cfg = getStoredConnectionConfig(payload.connectionId);
@@ -54,6 +80,15 @@ export async function executeQuery(payload: {
     const pool = getPool(payload.connectionId, payload.database);
     const client = await pool.connect();
     try {
+      const pid = (client as { processID?: number }).processID;
+      if (typeof pid === 'number' && pid > 0) {
+        activeQueries.set(queryId, {
+          connectionId: payload.connectionId,
+          database: payload.database,
+          pid,
+        });
+      }
+
       if (payload.schema) {
         await client.query(`SET search_path TO "${payload.schema.replace(/"/g, '')}", public`);
       }
@@ -92,6 +127,7 @@ export async function executeQuery(payload: {
         executedAt,
       };
     } finally {
+      activeQueries.delete(queryId);
       client.release();
     }
   } catch (err) {

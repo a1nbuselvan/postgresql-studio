@@ -207,6 +207,7 @@ export const App: React.FC = () => {
                     )
                   }
                   onExecute={(sql) => void studio.executeSql(activeTab.id, sql)}
+                  onCancel={() => void studio.cancelRunningQuery(activeTab.id)}
                   onExplain={(sql, analyze) => void studio.explainSql(activeTab.id, sql, analyze)}
                   onChangeBottomPaneTab={(tab) =>
                     studio.setTabs((prev) =>

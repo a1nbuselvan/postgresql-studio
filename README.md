@@ -1,6 +1,9 @@
 # PostgreSQL Studio
 
-A modern, dark-themed PostgreSQL desktop client built for developers running PostgreSQL inside Docker containers.
+[![CI](https://github.com/a1nbuselvan/postgresql-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/a1nbuselvan/postgresql-studio/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-white.svg)](./LICENSE)
+
+A calm, modern PostgreSQL desktop client built for developers running PostgreSQL inside Docker containers.
 
 ## Architecture
 

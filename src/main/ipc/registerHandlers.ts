@@ -13,6 +13,7 @@ import {
 } from '../services/connectionManager';
 import { listDatabases } from '../services/schemaService';
 import {
+  cancelQuery,
   clearHistory,
   executeQuery,
   explainQuery,
@@ -58,7 +59,13 @@ export function registerIpcHandlers(): void {
     IPC_CHANNELS.QUERY_EXECUTE,
     (
       _evt,
-      payload: { connectionId: string; database: string; schema: string; sql: string },
+      payload: {
+        queryId?: string;
+        connectionId: string;
+        database: string;
+        schema: string;
+        sql: string;
+      },
     ) => executeQuery(payload),
   );
   ipcMain.handle(
@@ -74,7 +81,7 @@ export function registerIpcHandlers(): void {
       },
     ) => explainQuery(payload),
   );
-  ipcMain.handle(IPC_CHANNELS.QUERY_CANCEL, () => undefined);
+  ipcMain.handle(IPC_CHANNELS.QUERY_CANCEL, (_evt, queryId: string) => cancelQuery(queryId));
 
   // Parameterized table CRUD & DDL
   ipcMain.handle(

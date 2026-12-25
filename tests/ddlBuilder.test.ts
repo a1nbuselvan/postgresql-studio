@@ -118,3 +118,7 @@ test('buildAlterTableStatements generates ordered DDL diffs', () => {
   assert.ok(stmts.includes('ALTER TABLE "public"."users" ALTER COLUMN "email_address" DROP NOT NULL;'));
   assert.ok(stmts.includes('CREATE INDEX idx_users_role ON public.users USING btree (role);'));
 });
+
+test('buildAlterTableStatements returns empty array when nothing changed', () => {
+  assert.deepEqual(buildAlterTableStatements(baseTable, baseTable), []);
+});

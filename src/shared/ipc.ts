@@ -47,6 +47,7 @@ export interface PgStudioApi {
   };
   query: {
     execute: (payload: {
+      queryId?: string;
       connectionId: string;
       database: string;
       schema: string;
@@ -59,7 +60,7 @@ export interface PgStudioApi {
       sql: string;
       analyze: boolean;
     }) => Promise<ExplainPlanResult>;
-    cancel: (queryId: string) => Promise<void>;
+    cancel: (queryId: string) => Promise<boolean>;
   };
   table: {
     fetchRows: (payload: {
