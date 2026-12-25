@@ -1,0 +1,1 @@
+export { QueryHistoryView } from './QueryHistoryView';

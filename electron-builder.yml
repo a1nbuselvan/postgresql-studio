@@ -1,0 +1,25 @@
+appId: com.pgstudio.desktop
+productName: PostgreSQL Studio
+copyright: Copyright © 2026 PostgreSQL Studio
+directories:
+  output: release
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+asar: true
+mac:
+  category: public.app-category.developer-tools
+  identity: null
+  target:
+    - dmg
+    - zip
+dmg:
+  title: PostgreSQL Studio
+win:
+  target:
+    - nsis
+linux:
+  category: Development
+  target:
+    - AppImage
